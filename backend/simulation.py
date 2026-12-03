@@ -3,23 +3,34 @@ import torch
 
 from model import PreyBrain
 
-# Constants
+
+"""CONSTANTS"""
+
 WORLD_WIDTH = 1000
 WORLD_HEIGHT = 1000
 PREY_INITIAL_COUNT = 10
-PREY_SPEED = 5 # Prey speed
+PREY_SPEED = 5 
 PREY_RADIUS = 8
 FOOD_RADIUS = 4
 FOOD_COUNT = 200
 WALL_SENSOR_RANGE = 150
 
-STEP_INTERVAL_SECONDS = 0.02 # Frontend update interval
-GENERATION_DURATION_SECONDS = 20 # Time for each generation
+STEP_INTERVAL_SECONDS = 0.02 
+GENERATION_DURATION_SECONDS = 20 
+
+
+"""CLASSES"""
+
+
+# Define a food particle, with coordinates x and y.
 
 class Food:
     def __init__(self, x, y):
         self.x = x
         self.y = y
+
+
+# Define a prey, with coordinates x and y, a count of food eaten, and a neural network brain that determines its movement.
 
 class Prey:
     def __init__(self, x, y, brain=None):
@@ -38,6 +49,7 @@ class Prey:
 
         inputs = []
 
+        # Sensors for the three closest food particles. If there are fewer than three, the remaining inputs are set to zero.
         for i in range(3):
             if i < len(food_particles):
                 food = food_particles[i]
@@ -68,6 +80,9 @@ class Prey:
             self.y, movement[1].item() * PREY_SPEED, world_height
         )
 
+    # _reflect_axis is a helper function that reflects the prey's position off the walls of the world if it goes out of bounds. 
+    # It takes the current position, the movement amount, and the boundary limit as arguments.
+
     @staticmethod
     def _reflect_axis(position, movement, bound):
         position += movement
@@ -89,6 +104,8 @@ class World:
         self.elapsed_simulation_seconds = 0.0
         self.generation_elapsed_seconds = 0.0
         self.generation_number = 1
+
+        # Spawn in prey and food
 
         self.prey = [
             Prey(
@@ -134,6 +151,8 @@ class World:
                 continue
 
             # Eating at least one piece lets the prey survive.
+            # Eating two or more pieces lets the prey reproduce, creating a mutated copy of its brain for the offspring.
+
             next_generation.append(prey)
 
             if prey.food_eaten >= 2:
