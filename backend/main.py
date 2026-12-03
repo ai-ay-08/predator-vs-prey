@@ -17,6 +17,9 @@ app.add_middleware(
 
 world = World()
 
+
+"""API ENDPOINTS"""
+
 @app.get("/")
 def home():
     return {"message": "Predator vs. Prey API is running!"}
